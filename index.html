@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050914" />
+    <meta
+      name="description"
+      content="FaceAR Seguridad Vial Bogota: realidad aumentada facial para educacion vial."
+    />
+    <title>FaceAR Seguridad Vial Bogota</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-face-aframe.prod.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="start-screen" id="startScreen">
+        <div class="road-lines" aria-hidden="true"></div>
+        <div class="start-panel">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span>
+          </div>
+          <p class="eyebrow">AR vial interactiva</p>
+          <h1>FaceAR Seguridad Vial</h1>
+          <p>Entrena decisiones seguras con camara, rostro y senales urbanas.</p>
+          <button class="primary-btn" id="startButton" type="button">Iniciar experiencia</button>
+        </div>
+      </section>
+
+      <section class="experience" id="experience" aria-label="Experiencia AR">
+        <header class="topbar">
+          <div>
+            <span class="system-label">FaceAR Seguridad Vial</span>
+            <strong id="statusLabel">Seguridad Vial Bogota</strong>
+          </div>
+          <div class="telemetry">
+            <span>Puntos <strong id="scoreValue">0</strong></span>
+            <span>OK <strong><span id="correctValue">0</span>/<span id="decisionValue">0</span></strong></span>
+          </div>
+        </header>
+
+        <div class="main-grid">
+          <section class="camera-panel" id="captureArea">
+            <div class="hud-corners" aria-hidden="true"></div>
+            <div class="road-hud" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </div>
+
+            <a-scene
+              id="arScene"
+              mindar-face
+              embedded
+              color-space="sRGB"
+              renderer="colorManagement: true; physicallyCorrectLights: true; preserveDrawingBuffer: true;"
+              vr-mode-ui="enabled: false"
+              device-orientation-permission-ui="enabled: false">
+
+              <a-camera active="false" position="0 0 0"></a-camera>
+              <a-light type="ambient" color="#ffffff" intensity="1.4"></a-light>
+              <a-light type="directional" color="#8ff8ff" intensity="0.75" position="0 1 1"></a-light>
+
+              <a-assets>
+                <img id="helmetFilter" src="assets/filters/helmet.png" />
+                <img id="glassesFilter" src="assets/filters/glasses.png" />
+                <img id="pareFilter" src="assets/filters/pare.png" />
+                <img id="trafficRedFilter" src="assets/filters/traffic-light-red.png" />
+                <img id="trafficYellowFilter" src="assets/filters/traffic-light-yellow.png" />
+                <img id="trafficGreenFilter" src="assets/filters/traffic-light-green.png" />
+                <img id="alertFilter" src="assets/filters/alert.png" />
+              </a-assets>
+
+              <!-- Filtro casco: cambia position/scale aqui para ajustarlo sobre la cabeza. -->
+              <a-entity mindar-face-target="anchorIndex: 10">
+                <a-plane
+                  id="helmetAccessory"
+                  class="ar-accessory"
+                  visible="true"
+                  position="0 0.56 0.05"
+                  scale="0.82 0.62 1"
+                  transparent="true"
+                  material="src: #helmetFilter; transparent: true; alphaTest: 0.02; side: double"
+                  animation__float="property: position; dir: alternate; from: 0 0.54 0.05; to: 0 0.6 0.05; loop: true; dur: 1200; easing: easeInOutSine"
+                ></a-plane>
+              </a-entity>
+
+              <!-- Filtro gafas: cambia position/scale aqui para alinearlo con los ojos. -->
+              <a-entity mindar-face-target="anchorIndex: 168">
+                <a-plane
+                  id="glassesAccessory"
+                  class="ar-accessory"
+                  visible="false"
+                  position="0 -0.01 0.05"
+                  scale="0.82 0.31 1"
+                  transparent="true"
+                  material="src: #glassesFilter; transparent: true; alphaTest: 0.02; side: double"
+                  animation__pulse="property: scale; dir: alternate; from: 0.8 0.3 1; to: 0.86 0.33 1; loop: true; dur: 900; easing: easeInOutSine"
+                ></a-plane>
+              </a-entity>
+
+              <!-- Filtro PARE: cambia position/scale aqui para moverlo al lado del rostro. -->
+              <a-entity mindar-face-target="anchorIndex: 127">
+                <a-plane
+                  id="stopSignAccessory"
+                  class="ar-accessory"
+                  visible="false"
+                  position="-0.5 0.12 0.05"
+                  scale="0.42 0.42 1"
+                  transparent="true"
+                  material="src: #pareFilter; transparent: true; alphaTest: 0.02; side: double"
+                  animation__float="property: position; dir: alternate; from: -0.5 0.09 0.05; to: -0.5 0.15 0.05; loop: true; dur: 1000; easing: easeInOutSine"
+                ></a-plane>
+              </a-entity>
+
+              <!-- Filtro semaforo: cambia position/scale aqui para ubicarlo flotando al lado. -->
+              <a-entity mindar-face-target="anchorIndex: 356">
+                <a-plane
+                  id="trafficLightRedAccessory"
+                  class="ar-accessory traffic-light-filter"
+                  visible="false"
+                  position="0.5 0.2 0.05"
+                  scale="0.32 0.56 1"
+                  transparent="true"
+                  material="src: #trafficRedFilter; transparent: true; alphaTest: 0.02; side: double"
+                  animation__pulse="property: scale; dir: alternate; from: 0.3 0.53 1; to: 0.34 0.6 1; loop: true; dur: 900; easing: easeInOutSine"
+                ></a-plane>
+                <a-plane
+                  id="trafficLightYellowAccessory"
+                  class="ar-accessory traffic-light-filter"
+                  visible="false"
+                  position="0.5 0.2 0.05"
+                  scale="0.32 0.56 1"
+                  transparent="true"
+                  material="src: #trafficYellowFilter; transparent: true; alphaTest: 0.02; side: double"
+                  animation__pulse="property: scale; dir: alternate; from: 0.3 0.53 1; to: 0.34 0.6 1; loop: true; dur: 900; easing: easeInOutSine"
+                ></a-plane>
+                <a-plane
+                  id="trafficLightGreenAccessory"
+                  class="ar-accessory traffic-light-filter"
+                  visible="false"
+                  position="0.5 0.2 0.05"
+                  scale="0.32 0.56 1"
+                  transparent="true"
+                  material="src: #trafficGreenFilter; transparent: true; alphaTest: 0.02; side: double"
+                  animation__pulse="property: scale; dir: alternate; from: 0.3 0.53 1; to: 0.34 0.6 1; loop: true; dur: 900; easing: easeInOutSine"
+                ></a-plane>
+              </a-entity>
+
+              <!-- Filtro alerta: cambia position/scale aqui para ubicarlo cerca de la frente. -->
+              <a-entity mindar-face-target="anchorIndex: 1">
+                <a-plane
+                  id="phoneAlertAccessory"
+                  class="ar-accessory"
+                  visible="false"
+                  position="0.35 0.28 0.05"
+                  scale="0.34 0.34 1"
+                  transparent="true"
+                  material="src: #alertFilter; transparent: true; alphaTest: 0.02; side: double"
+                  animation__pulse="property: scale; dir: alternate; from: 0.86 0.86 0.86; to: 1.18 1.18 1.18; loop: true; dur: 620; easing: easeInOutSine"
+                ></a-plane>
+
+                <a-plane
+                  id="demoAccessory"
+                  class="ar-accessory"
+                  visible="false"
+                  position="0 -0.24 0.05"
+                  scale="0.42 0.42 1"
+                  transparent="true"
+                  material="src: #glassesFilter; transparent: true; alphaTest: 0.02; side: double"
+                  animation__spin="property: rotation; to: 0 360 0; loop: true; dur: 2200; easing: linear"
+                ></a-plane>
+              </a-entity>
+
+            </a-scene>
+
+            <div class="status-chip" role="status">
+              <span class="scan-dot"></span>
+              <span id="cameraStateText">FaceAR activo</span>
+            </div>
+
+            <div class="message-strip">
+              <span id="messageIcon">i</span>
+              <p id="educationMessage">Elige un filtro vial.</p>
+            </div>
+
+            <aside class="side-panel filter-tray">
+              <button class="nav-btn" type="button" data-accessory="helmet"><span>⛑</span><small>Casco</small></button>
+              <button class="nav-btn" type="button" data-accessory="glasses"><span>◇</span><small>Gafas</small></button>
+              <button class="nav-btn" type="button" data-accessory="stopSign"><span>P</span><small>PARE</small></button>
+              <button class="nav-btn" type="button" data-accessory="trafficLight"><span>●</span><small>Semaforo</small></button>
+              <button class="nav-btn" type="button" data-accessory="phoneAlert"><span>!</span><small>Alerta</small></button>
+            </aside>
+
+            <div class="capture-dock">
+              <button class="dock-btn" id="clearButton" type="button" aria-label="Quitar filtro">×</button>
+              <button class="shutter-btn" id="photoButton" type="button" aria-label="Tomar foto"></button>
+              <button class="dock-btn" id="shareButton" type="button" aria-label="Compartir foto" disabled>↗</button>
+            </div>
+
+            <nav class="bottom-tabs" aria-label="Secciones">
+              <span class="is-current">Filtros</span>
+              <span>Juego</span>
+              <span>Logros</span>
+            </nav>
+          </section>
+
+          <aside class="right-panel action-panel">
+            <section class="mini-card activity-card" aria-label="Actividad semaforo">
+              <div class="mini-head">
+                <span>Semaforo</span>
+                <strong id="lightBadge" class="light-badge red">Rojo</strong>
+              </div>
+              <p id="activityPrompt">Rojo: espera antes de cruzar.</p>
+              <div class="decision-row">
+                <button class="mini-btn" id="crossButton" type="button">Cruzar</button>
+                <button class="mini-btn" id="waitButton" type="button">Esperar</button>
+              </div>
+              <button class="link-btn" id="changeLightButton" type="button">Cambiar estado</button>
+            </section>
+
+            <section class="mini-card photo-card">
+              <div class="mini-head">
+                <span>Foto</span>
+                <span id="photoState">Sin captura</span>
+              </div>
+              <img id="photoPreview" alt="Preview de foto AR" class="photo-preview is-hidden" />
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
